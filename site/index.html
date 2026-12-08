@@ -85,12 +85,12 @@ td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 details{margin-top:18px}
 summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
 footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
-@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.claims li{grid-template-columns:4em minmax(0,1fr)}.claims .st{grid-column:2}}
+@media(max-width:600px){nav{gap:2px 14px}nav b{width:100%}table{font-size:13px}th,td{padding:6px 4px}.claims li{grid-template-columns:4em minmax(0,1fr)}.claims .st{grid-column:2}}
 @media(prefers-reduced-motion:no-preference){.pulse{animation:p 2.4s ease-in-out infinite}@keyframes p{50%{opacity:.35}}}
 </style>
 </head>
 <body>
-<nav aria-label="Sections"><b>ECDLP Canary</b><a href="#reading">Reading</a><a href="#round">This round</a><a href="#how">How it works</a><a href="#why">Why</a><a href="#donate">Donate</a><a href="#solve">Solve</a><a href="#rules">Rules</a></nav>
+<nav aria-label="Sections"><b>ECDLP Canary</b><a href="#reading">Reading</a><a href="#round">This round</a><a href="#how">How it works</a><a href="#why">Why</a><a href="#donate">Donate</a><a href="#solve">Solve</a><a href="#rules">Rules</a><a href="https://github.com/botreevo/ecdlp-canary">GitHub</a></nav>
 <div class="preview" id="mode"><b>Not deployed.</b> This is one person's idea, shared early for discussion. It isn't an official project of any organisation, and no one has committed to fund or deploy it. No contract exists on any network, and you can't donate. Every number on this page is simulated.</div>
 
 <header class="hero band" id="reading">
@@ -169,7 +169,7 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
    <p>Commit before the round ends, from any address. The prize goes to the recipient sealed inside your commitment, so a relayer can reveal for you and nobody can redirect it.</p>
   </div>
   <div>
-   <div class="codehead"><h3>With the reference tool</h3><button class="ghost" id="copy" type="button">Copy</button></div>
+   <div class="codehead"><h3>With the <a href="https://github.com/botreevo/ecdlp-canary/blob/main/tools/canary.py">reference tool</a></h3><button class="ghost" id="copy" type="button">Copy</button></div>
 <pre id="cmds"># the challenge point for this round
 python3 tools/canary.py point &lt;seed&gt; 112
 
@@ -191,7 +191,7 @@ python3 tools/canary.py commitment &lt;round&gt; 112 &lt;k&gt; &lt;recipient&gt;
  </div>
 </section>
 
-<footer class="band"><div class="wrap">ECDLP Canary · open source contract and tools · <span id="addr">not yet deployed</span></div></footer>
+<footer class="band"><div class="wrap">ECDLP Canary · <a href="https://github.com/botreevo/ecdlp-canary">contract, tests and tools on GitHub</a> · <span id="addr">not yet deployed</span></div></footer>
 
 <script>
 {
