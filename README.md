@@ -1,8 +1,9 @@
 # ECDLP Canary
 
-> **Not deployed.** This is one person's idea, shared early for discussion. No contract exists
-> on any network, it isn't affiliated with or endorsed by any organisation, the code hasn't been
-> audited, and there is nothing to donate to. The numbers on the preview site are simulated.
+> **Not deployed.** This is one person's idea, shared early for discussion. It isn't an official
+> project of any organisation, and no one has committed to fund or deploy it. No contract exists
+> on any network, the code hasn't been audited, and there is nothing to donate to. The numbers on
+> the preview site are simulated.
 
 A standing, autonomous bounty that measures how big an elliptic-curve discrete log a given
 amount of money can buy, every week.
