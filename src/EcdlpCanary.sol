@@ -203,7 +203,7 @@ contract EcdlpCanary {
         _donate(SLOW, msg.sender, msg.value);
     }
 
-    /// @notice Donate to a pool. FAST releases ~1/e of what's left every 2 months, SLOW every 2 years.
+    /// @notice Donate to a pool. FAST spends ~63% of what's left every 2 months (1/e remains), SLOW every 2 years.
     function donate(uint8 poolId) external payable returns (uint256 shares) {
         return _donate(poolId, msg.sender, msg.value);
     }

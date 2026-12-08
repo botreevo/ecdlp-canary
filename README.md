@@ -72,7 +72,7 @@ fake claims, such as "256 bits" posted to scare competitors off, cost money.
 
 Two pools; donors choose:
 
-| Pool | Spends 1/e of what's left every | `donate(0)` / `donate(1)` |
+| Pool | Time for what's left to fall to 1/e (about 37%) | `donate(0)` / `donate(1)` |
 |---|---|---|
 | FAST | 61 days | `donate(0)` |
 | SLOW | 730 days | `donate(1)`, or plain ETH transfer |

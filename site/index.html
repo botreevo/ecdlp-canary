@@ -337,7 +337,7 @@ function params(p) {
     ['Reveal window', p.revealWindow + ' days', '1 – 7 days', 'Time after the round to reveal.'],
     ['Keeper tip growth', eth(p.tipRate, 3) + '/h', 'up to 0.01 ETH/h', 'How fast the tip for overdue work rises.'],
     ['Keeper tip cap', eth(p.maxTip, 3), 'up to 0.05 ETH', 'The most one piece of work pays.'],
-    ['Fast and slow rates', '2 mo · 2 yr', 'fixed', 'Time for a pool to fall to 1/e. Not adjustable.'] ];
+    ['Fast and slow rates', '2 mo · 2 yr', 'fixed', 'Time for a pool to fall to 1/e (about 37%) of its size. Not adjustable.'] ];
   el('params').tBodies[0].innerHTML = rows.map(r => `<tr><td>${r[0]}</td><td class="n">${esc(r[1])}</td><td class="n">${r[2]}</td><td>${r[3]}</td></tr>`).join('');
 }
 
