@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ECDLP Canary</title>
-<meta name="claude:search" content="Website for ECDLP Canary, an autonomous Ethereum bounty that measures how large an elliptic-curve discrete log a weekly prize can buy. Shows the weekly winning curve size on a line chart, the current round's advertised claims, two donation pools, and instructions for solvers. Canary-yellow band over a white page, like an instrument readout.">
+<meta name="claude:search" content="Preview website for ECDLP Canary, a proposed (not deployed) autonomous Ethereum bounty that measures how large an elliptic-curve discrete log a weekly prize can buy. Shows the weekly winning curve size on a line chart, the current round's advertised claims, two donation pools, and instructions for solvers. Canary-yellow band over a white page, like an instrument readout.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800&display=swap">
 <style>
@@ -26,7 +26,8 @@ nav{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:center;padding:14px max
 nav b{font-weight:800;font-size:18px;margin-right:auto;letter-spacing:-.01em}
 nav a{text-decoration:none;font-weight:500;font-size:15px;padding:6px 0}
 nav a:hover{text-decoration:underline}
-.preview{background:var(--onc);color:#ffd400;padding:8px max(5vw,16px);font-size:14px}
+.preview{background:var(--onc);color:#fff;padding:12px max(5vw,16px);font-size:15px}
+.preview b{color:#ffd400}
 .hero{background:var(--canary);color:var(--onc);padding-top:12px}
 h1{font-size:clamp(32px,4.6vw,52px);line-height:1.05;letter-spacing:-.02em;font-weight:800;margin:0 0 18px;max-width:20em;text-wrap:balance}
 h2{font-size:clamp(26px,3vw,34px);line-height:1.1;letter-spacing:-.02em;font-weight:800;margin:0 0 14px;text-wrap:balance}
@@ -90,7 +91,7 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
 </head>
 <body>
 <nav aria-label="Sections"><b>ECDLP Canary</b><a href="#reading">Reading</a><a href="#round">This round</a><a href="#how">How it works</a><a href="#why">Why</a><a href="#donate">Donate</a><a href="#solve">Solve</a><a href="#rules">Rules</a></nav>
-<div class="preview" id="mode">Preview: the contract isn't deployed yet. Every number on this page is simulated.</div>
+<div class="preview" id="mode"><b>Not deployed.</b> This is one person's idea, shared early for discussion. No contract exists on any network, it isn't affiliated with or endorsed by any organisation, and you can't donate. Every number on this page is simulated.</div>
 
 <header class="hero band" id="reading">
  <div class="wrap">
@@ -268,7 +269,7 @@ function render(D) {
   const R = D.rounds, last = R[R.length - 1];
   const now = Date.now() / 1000;
   if (last) {
-    el('headline').textContent = `Last week, ${eth(last.prize)} bought a ${last.bits}-bit elliptic-curve discrete log.`;
+    el('headline').textContent = `${LIVE ? 'Last week' : 'Example: last week'}, ${eth(last.prize)} bought a ${last.bits}-bit elliptic-curve discrete log.`;
     const a = R.map(r => adj(r.bits, r.prize));
     const mean = xs => xs.reduce((x, y) => x + y, 0) / xs.length;
     const recent = mean(a.slice(-4)), before = mean(a.slice(-16, -4));

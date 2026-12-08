@@ -1,5 +1,9 @@
 # ECDLP Canary
 
+> **Not deployed.** This is one person's idea, shared early for discussion. No contract exists
+> on any network, it isn't affiliated with or endorsed by any organisation, the code hasn't been
+> audited, and there is nothing to donate to. The numbers on the preview site are simulated.
+
 A standing, autonomous bounty that measures how big an elliptic-curve discrete log a given
 amount of money can buy, every week.
 
@@ -13,7 +17,6 @@ means someone knows something.
 The prize is capped on purpose. The goal is to make it easy for anyone holding a real improvement
 to show it quietly and anonymously, not to fund research into breaks.
 
-**Status: private preview, not deployed, not audited.**
 
 ```
 src/EcdlpCanary.sol     the contract
