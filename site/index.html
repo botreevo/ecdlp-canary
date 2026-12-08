@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ECDLP Canary</title>
+<meta name="claude:search" content="Website for ECDLP Canary, an autonomous Ethereum bounty that measures how large an elliptic-curve discrete log a weekly prize can buy. Shows the weekly winning curve size on a line chart, the current round's advertised claims, two donation pools, and instructions for solvers. Canary-yellow band over a white page, like an instrument readout.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800&display=swap">
+<style>
+/* VOICE work: a public measurement people should trust; plain, exact, a little dry
+   IDEA a canary in a coal mine: an instrument whose reading should stay boring
+   PICTURE the reading itself: winning curve size per week, raw and adjusted to 1 ETH
+   COLOUR white ground, canary yellow field for the reading, coal ink, chart blue/orange
+   TYPE Archivo 800 display + Archivo text
+   LAYOUT yellow band with the finding and figures, the chart full width under it; stacks on phones */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#12110e);--ink:light-dark(#141310,#f2efe6);--mute:light-dark(#5d5a52,#a8a395);--line:light-dark(#e4e1d8,#2c2a24);--panel:light-dark(#f7f5ef,#1b1a16);--canary:light-dark(#ffd400,#f5c800);--onc:#141310;--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--alarm:light-dark(#c62828,#eb6263)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+nav{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:center;padding:14px max(5vw,16px);background:var(--canary);color:var(--onc)}
+nav b{font-weight:800;font-size:18px;margin-right:auto;letter-spacing:-.01em}
+nav a{text-decoration:none;font-weight:500;font-size:15px;padding:6px 0}
+nav a:hover{text-decoration:underline}
+.preview{background:var(--onc);color:#ffd400;padding:8px max(5vw,16px);font-size:14px}
+.hero{background:var(--canary);color:var(--onc);padding-top:12px}
+h1{font-size:clamp(32px,4.6vw,52px);line-height:1.05;letter-spacing:-.02em;font-weight:800;margin:0 0 18px;max-width:20em;text-wrap:balance}
+h2{font-size:clamp(26px,3vw,34px);line-height:1.1;letter-spacing:-.02em;font-weight:800;margin:0 0 14px;text-wrap:balance}
+h3{font-size:19px;margin:0 0 6px;font-weight:700}
+.lede{font-size:17px;max-width:62ch;margin:0 0 24px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:2px;background:var(--onc);border:2px solid var(--onc)}
+.fg{background:var(--canary);padding:14px 16px}
+.fg .v{font-size:clamp(26px,3vw,36px);font-weight:800;line-height:1.1;white-space:nowrap;font-variant-numeric:tabular-nums}
+.fg .l{font-size:14px;font-weight:500}
+.fg .d{font-size:13px;opacity:.8}
+.chartcard{padding-top:28px}
+.chead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;align-items:baseline;margin-bottom:8px}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--mute)}
+.legend i{display:inline-block;width:18px;height:2px;vertical-align:middle;margin-right:6px}
+.fig{position:relative;height:clamp(300px,42vw,420px)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+svg text{font:13px Archivo,system-ui,sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--line);box-shadow:0 2px 8px rgba(0,0,0,.12);padding:8px 10px;font-size:13px;min-width:12em;display:none;z-index:2}
+.tip b{font-size:15px}
+.tip .k{display:inline-block;width:12px;height:2px;vertical-align:middle;margin-right:6px}
+.note{font-size:14px;color:var(--mute)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:clamp(20px,3vw,40px)}
+.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:20px}
+.panel{background:var(--panel);border:1px solid var(--line);padding:18px 20px}
+.claims{list-style:none;margin:12px 0 0;padding:0}
+.claims li{display:grid;grid-template-columns:4.5em minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+.claims .bits{font-weight:800;font-size:20px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.bar{height:8px;background:var(--line);position:relative}
+.bar span{position:absolute;inset:0 auto 0 0;background:var(--s2)}
+.st{font-size:13px;white-space:nowrap;color:var(--mute)}
+.st.ok{color:var(--ink);font-weight:700}
+.steps{counter-reset:s;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:20px;margin-top:18px}
+.steps div{border-top:3px solid var(--ink);padding-top:12px}
+.steps p,.panel p{margin:0 0 8px}
+.why{max-width:68ch}
+.why p{margin:0 0 14px}
+.pool{display:flex;flex-direction:column;gap:10px}
+.pool svg{width:100%;height:90px;display:block}
+.pool .big{font-size:30px;font-weight:800;white-space:nowrap}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input{font:16px Archivo,system-ui,sans-serif;padding:10px 12px;border:1px solid var(--mute);background:var(--bg);color:var(--ink);width:9em;min-height:44px}
+button{font:700 16px Archivo,system-ui,sans-serif;min-height:44px;padding:0 18px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+button.ghost{background:transparent;color:var(--ink)}
+button:hover{opacity:.88}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--s1);outline-offset:2px}
+.msg{font-size:14px;color:var(--mute);min-height:1.5em}
+pre{overflow-x:auto;background:var(--panel);border:1px solid var(--line);padding:14px 16px;font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;margin:0}
+code{overflow-wrap:anywhere;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em}
+.codehead{display:flex;justify-content:space-between;align-items:center;margin:16px 0 6px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;font-size:14px}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+details{margin-top:18px}
+summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.claims li{grid-template-columns:4em minmax(0,1fr)}.claims .st{grid-column:2}}
+@media(prefers-reduced-motion:no-preference){.pulse{animation:p 2.4s ease-in-out infinite}@keyframes p{50%{opacity:.35}}}
+</style>
+</head>
+<body>
+<nav aria-label="Sections"><b>ECDLP Canary</b><a href="#reading">Reading</a><a href="#round">This round</a><a href="#how">How it works</a><a href="#why">Why</a><a href="#donate">Donate</a><a href="#solve">Solve</a><a href="#rules">Rules</a></nav>
+<div class="preview" id="mode">Preview: the contract isn't deployed yet. Every number on this page is simulated.</div>
+
+<header class="hero band" id="reading">
+ <div class="wrap">
+  <h1 id="headline">Measuring what it costs to break an elliptic curve, every week.</h1>
+  <p class="lede">A standing bounty for discrete logs on curves shaped like secp256k1, at every size up to 256 bits. Whoever solves the biggest one each week wins. The winning size is the reading: it should creep up slowly with better hardware. A sudden jump means someone knows something.</p>
+  <div class="figs" id="figs"></div>
+ </div>
+</header>
+
+<section class="band chartcard" aria-labelledby="ch">
+ <div class="wrap">
+  <div class="chead"><h2 id="ch" style="margin:0">Largest curve broken each week</h2>
+   <div class="legend"><span><i style="background:var(--s2)"></i>Winning size</span><span><i style="background:var(--s1)"></i>Adjusted to a 1 ETH prize</span></div></div>
+  <p class="note" style="margin:0 0 10px">Each extra bit costs about √2 times as much work, so doubling the prize should buy about 2 more bits. The adjusted line removes the prize size; it's the one to watch.</p>
+  <div class="fig" id="fig"><svg id="chart" role="img" aria-label="Line chart of winning curve size per week"></svg><div class="tip" id="tip"></div></div>
+  <details><summary>All rounds as a table</summary><div class="scroll"><table id="rounds"><thead><tr><th>Round</th><th>Ended</th><th class="n">Prize</th><th class="n">Winning size</th><th class="n">At 1 ETH</th><th>Winner</th></tr></thead><tbody></tbody></table></div></details>
+ </div>
+</section>
+
+<section class="band" id="round" style="background:var(--panel)">
+ <div class="wrap grid2">
+  <div>
+   <h2 id="rtitle">Round in progress</h2>
+   <p id="rmeta" class="note"></p>
+   <p>Solvers announce the size they've solved when they commit, with a stake, but keep the answer sealed until they reveal it. A claim that is never revealed loses its stake, so false claims to scare off competitors cost money.</p>
+   <p class="note">The challenge points aren't stored anywhere. They follow from the round seed, which comes from Ethereum's RANDAO when the round opens, so nobody chooses them.</p>
+   <p class="note">Seed: <code id="seed"></code></p>
+  </div>
+  <div class="panel"><h3>Advertised claims</h3><ul class="claims" id="claims"></ul></div>
+ </div>
+</section>
+
+<section class="band" id="how">
+ <div class="wrap">
+  <h2>Four steps, no operator</h2>
+  <div class="steps">
+   <div><h3>A round opens</h3><p>When the prize budget reaches the minimum, anyone can open a round. Its seed fixes one random point on each curve from 32 to 256 bits.</p></div>
+   <div><h3>Solvers commit</h3><p>For a week, solvers post the size they've solved and a hash of the answer, with a stake. The size is public; the answer stays sealed.</p></div>
+   <div><h3>They reveal</h3><p>Two days to reveal. The contract checks k·G = Q itself and returns the stake. The largest size wins; a tie goes to whoever committed first.</p></div>
+   <div><h3>Anyone moves it on</h3><p>Opening and closing rounds pays the caller a tip that grows from zero the longer the work waits, so it never depends on one person.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="why" style="background:var(--panel)">
+ <div class="wrap grid2">
+  <div class="why">
+   <h2>Why this exists</h2>
+   <p>Bitcoin and Ethereum signatures rely on the discrete log problem on secp256k1 being hard. People worry it might not stay that way: through quantum computers, or a classical algorithm nobody has published. If someone had such a break, there's no easy way to say so without either attacking someone or giving the method away.</p>
+   <p>The canary gives them a quiet option. Solve a challenge bigger than the trend says is affordable, collect a modest prize from a fresh address, and the jump shows up on this chart for everyone.</p>
+   <p>The prize is small on purpose. It's capped at 1 ETH a round so that it rewards telling, not research. A break that would be worth billions won't be sold here; one held privately might still be signalled here.</p>
+  </div>
+  <div class="why">
+   <h2>How to read it</h2>
+   <p>Rented GPUs running Pollard's rho should put the adjusted line somewhere around 110 to 120 bits today, climbing a bit every year or two as hardware gets cheaper. The public record for a prime-field curve is about 117 bits.</p>
+   <p>secp256k1 sits at 256 bits. Pollard's rho work grows as 2<sup>n/2</sup>, so that's about 2<sup id="gap">70</sup> times the work of last week's winner. That gap is the margin everyone relies on. A quantum computer that can run Shor's algorithm wouldn't follow the √2-per-bit rule at all; the line would jump.</p>
+   <p class="note">It's a lower bound. Someone with a real break might not bother for a small prize, or might only show a little of it.</p>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="donate">
+ <div class="wrap">
+  <h2>Fund the canary</h2>
+  <p class="lede">Pick how fast your donation is spent. You keep a share of what's left in your pool and can withdraw it at any time. If the contract is ever shut down, everything left goes back to donors.</p>
+  <div class="grid2" id="pools"></div>
+ </div>
+</section>
+
+<section class="band" id="solve" style="background:var(--panel)">
+ <div class="wrap grid2">
+  <div>
+   <h2>Solve a round</h2>
+   <p>Each size n uses the curve y² = x³ + b over the largest prime p &lt; 2<sup>n</sup> with p ≡ 7 (mod 12), taking the smallest b that gives a prime group order. That's the shape of secp256k1, including the endomorphism that makes it a little easier to attack. The table of 225 curves is fixed by a Merkle root in the contract, and the tool regenerates and checks every curve.</p>
+   <p>Commit before the round ends, from any address. The prize goes to the recipient sealed inside your commitment, so a relayer can reveal for you and nobody can redirect it.</p>
+  </div>
+  <div>
+   <div class="codehead"><h3>With the reference tool</h3><button class="ghost" id="copy" type="button">Copy</button></div>
+<pre id="cmds"># the challenge point for this round
+python3 tools/canary.py point &lt;seed&gt; 112
+
+# check the curve table yourself
+python3 tools/canary.py verify-curves
+
+# what to pass to commit(round, bits, hash)
+python3 tools/canary.py commitment &lt;round&gt; 112 &lt;k&gt; &lt;recipient&gt; &lt;salt&gt;</pre>
+   <p class="msg" id="copymsg"></p>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="rules">
+ <div class="wrap">
+  <h2>What the admin can and can't do</h2>
+  <p class="lede">The contract can't be upgraded. A multisig admin can tune these parameters, only within the hard limits written into the code, and can shut the contract down, which returns the unspent budget to the donor pools. It can't move funds anywhere else.</p>
+  <div class="scroll"><table id="params"><thead><tr><th>Parameter</th><th class="n">Now</th><th class="n">Allowed range</th><th>What it does</th></tr></thead><tbody></tbody></table></div>
+ </div>
+</section>
+
+<footer class="band"><div class="wrap">ECDLP Canary · open source contract and tools · <span id="addr">not yet deployed</span></div></footer>
+
+<script>
+{
+// ------------------------------------------------------------ config
+// Set address (and an RPC that allows browser requests) once deployed.
+const CONFIG = { rpc: null, address: null };
+const LIVE = !!(CONFIG.rpc && CONFIG.address);
+const DAY = 86400, WEEK = 7 * DAY;
+const el = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eth = (x, d = 2) => (x >= 100 ? x.toFixed(0) : x.toFixed(d)) + ' ETH';
+const short = a => a ? a.slice(0, 6) + '…' + a.slice(-4) : '—';
+const fmtDate = t => new Date(t * 1000).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+const sup = n => String(n).replace(/\d/g, d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);
+const adj = (bits, prize) => bits - 2 * Math.log2(prize); // bits a 1 ETH prize would buy
+
+// ------------------------------------------------------------ simulated data (preview only)
+function simulate() {
+  let s = 12345; const rnd = () => (s = s * 16807 % 2147483647) / 2147483647;
+  const now = Math.floor(Date.now() / 1000), n = 40, t0 = now - n * WEEK - 3 * DAY;
+  const gifts = { 0: [2, 30], 9: [8, 0], 21: [0, 60], 30: [5, 0] }; // [fast, slow] ETH donated before that round
+  let fast = 0, slow = 0; const rounds = [];
+  for (let i = 0; i < n; i++) {
+    const g = gifts[i]; if (g) { fast += g[0]; slow += g[1]; }
+    const rf = fast * (1 - Math.exp(-7 / 61)), rs = slow * (1 - Math.exp(-7 / 730));
+    let prize = rf + rs, cut = prize > 1 ? 1 / prize : 1; prize = Math.min(1, prize);
+    fast -= rf * cut; slow -= rs * cut;
+    const trend = 112.4 + i * 0.02 + (rnd() - 0.5) * 1.4;
+    const bits = Math.max(32, Math.floor(trend + 2 * Math.log2(prize)));
+    const addr = '0x' + Array.from({ length: 40 }, () => '0123456789abcdef'[Math.floor(rnd() * 16)]).join('');
+    rounds.push({ id: i, end: t0 + (i + 1) * WEEK + 2 * DAY, prize, bits, winner: addr });
+  }
+  const cur = { id: n, start: now - 3 * DAY - 7 * 3600, prize: 0.71, minBits: 64, stake: 0.05,
+    seed: '0x7f3a9c51e2d84b06a1f5c3e9d72b8a4416c0e5f9a3d27b81c46e09f5a2b3d8c1',
+    claims: [
+      { bits: 111, who: '0x91c2e4a7b03d5f6e8a1c2b3d4e5f60718293a4b5', t: now - 2 * DAY },
+      { bits: 108, who: '0x3e5a7c9b1d2f40618a2b3c4d5e6f708192a3b4c5', t: now - 2.6 * DAY },
+      { bits: 108, who: '0xa04b6c8d0e1f2a3b4c5d6e7f8091a2b3c4d5e6f7', t: now - 1.1 * DAY },
+      { bits: 96, who: '0x5b7d9f1a3c5e7f9b1d3f5a7c9e1b3d5f7a9c1e3b', t: now - 0.4 * DAY } ] };
+  cur.commitEnd = cur.start + WEEK; cur.revealEnd = cur.commitEnd + 2 * DAY;
+  return { rounds, cur, fast, slow, budget: 0.24, params: { minPrize: 0.01, maxPrize: 1, stake: 0.05, minBits: 64, roundDuration: 7, revealWindow: 2, tipRate: 0.001, maxTip: 0.005 } };
+}
+
+// ------------------------------------------------------------ live data via JSON-RPC
+const SEL = { roundCount: '127f0b3f', getRound: '8f1327c0', commitmentCount: '22589f49', getCommitment: '7164f0d6', pool: '3da140a1', budget: 'ed01bf29', params: 'cff0ab96', donate: 'e5b0b36b' };
+const word = n => BigInt(n).toString(16).padStart(64, '0');
+async function rpc(method, params) {
+  const r = await fetch(CONFIG.rpc, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) });
+  const j = await r.json(); if (j.error) throw new Error(j.error.message); return j.result;
+}
+async function call(sel, ...args) {
+  const out = await rpc('eth_call', [{ to: CONFIG.address, data: '0x' + SEL[sel] + args.map(word).join('') }, 'latest']);
+  return (out.slice(2).match(/.{64}/g) || []).map(w => BigInt('0x' + w));
+}
+const wei = x => Number(x) / 1e18;
+const addrOf = w => '0x' + w.toString(16).padStart(40, '0');
+async function load() {
+  const [count] = await call('roundCount');
+  const rs = await Promise.all([...Array(Number(count)).keys()].map(i => call('getRound', i)));
+  const toRound = (w, i) => ({ id: i, seed: '0x' + word(w[0]), start: Number(w[1]), commitEnd: Number(w[2]), revealEnd: Number(w[3]), minBits: Number(w[4]), bits: Number(w[5]), finalized: w[7] === 1n, prize: wei(w[8]), stake: wei(w[9]), winner: addrOf(w[11]), end: Number(w[3]) });
+  const all = rs.map(toRound);
+  const rounds = all.filter(r => r.finalized && r.bits > 0);
+  const cur = all.length ? all[all.length - 1] : null;
+  if (cur) {
+    const [nc] = await call('commitmentCount', cur.id);
+    const cs = await Promise.all([...Array(Number(nc)).keys()].map(i => call('getCommitment', cur.id, i)));
+    cur.claims = cs.map(w => ({ who: addrOf(w[0]), bits: Number(w[1]), revealed: w[2] === 1n, t: Number(w[3]) }));
+  }
+  const [fa] = await call('pool', 0), [sa] = await call('pool', 1), [b] = await call('budget'), p = await call('params');
+  return { rounds, cur, fast: wei(fa), slow: wei(sa), budget: wei(b), params: { minPrize: wei(p[0]), maxPrize: wei(p[1]), stake: wei(p[2]), minBits: Number(p[3]), roundDuration: Number(p[4]) / DAY, revealWindow: Number(p[5]) / DAY, tipRate: wei(p[6]) * 3600, maxTip: wei(p[7]) } };
+}
+
+// ------------------------------------------------------------ rendering
+function render(D) {
+  const R = D.rounds, last = R[R.length - 1];
+  const now = Date.now() / 1000;
+  if (last) {
+    el('headline').textContent = `Last week, ${eth(last.prize)} bought a ${last.bits}-bit elliptic-curve discrete log.`;
+    const a = R.map(r => adj(r.bits, r.prize));
+    const mean = xs => xs.reduce((x, y) => x + y, 0) / xs.length;
+    const recent = mean(a.slice(-4)), before = mean(a.slice(-16, -4));
+    const figs = [
+      [recent.toFixed(1) + ' bits', 'Size at 1 ETH, 4-week average', (recent - before >= 0 ? '+' : '') + (recent - before).toFixed(1) + ' vs the 12 weeks before'],
+      ['2' + sup(Math.round((256 - last.bits) / 2)), 'Times more work for secp256k1', `256 bits against ${last.bits}`],
+      [eth(D.fast + D.slow, 1), 'In the treasury', `${eth(D.fast, 1)} fast · ${eth(D.slow, 1)} slow`],
+      [D.cur ? eth(D.cur.prize) : '—', 'This round’s prize', D.cur ? `${D.cur.claims.length} claims so far` : 'waiting for budget'] ];
+    el('figs').innerHTML = figs.map(f => `<div class="fg"><div class="v">${esc(f[0])}</div><div class="l">${esc(f[1])}</div><div class="d">${esc(f[2])}</div></div>`).join('');
+    el('gap').textContent = Math.round((256 - last.bits) / 2);
+    el('rounds').tBodies[0].innerHTML = R.slice().reverse().map(r => `<tr><td>${r.id}</td><td>${esc(fmtDate(r.end))}</td><td class="n">${esc(eth(r.prize, 3))}</td><td class="n">${r.bits}</td><td class="n">${adj(r.bits, r.prize).toFixed(1)}</td><td><code>${esc(short(r.winner))}</code></td></tr>`).join('');
+  }
+  const C = D.cur;
+  if (C) {
+    const open = now < C.commitEnd, left = (open ? C.commitEnd : C.revealEnd) - now;
+    const dl = left > DAY ? `${Math.floor(left / DAY)} days ${Math.floor(left % DAY / 3600)} hours` : `${Math.max(0, Math.floor(left / 3600))} hours`;
+    el('rtitle').textContent = `Round ${C.id}: ${open ? 'open for commitments' : 'revealing'}`;
+    el('rmeta').textContent = `Prize ${eth(C.prize)} · stake ${eth(C.stake)} · curves from ${C.minBits} to 256 bits · ${open ? 'commitments close' : 'reveals close'} in ${dl}`;
+    el('seed').textContent = C.seed;
+    const cl = C.claims.slice().sort((a, b) => b.bits - a.bits || a.t - b.t);
+    el('claims').innerHTML = cl.length ? cl.map((c, i) => `<li><span class="bits">${c.bits}</span><span><span class="bar"><span style="width:${(c.bits / 256 * 100).toFixed(1)}%"></span></span><code style="font-size:13px">${esc(short(c.who))}</code></span><span class="st${i === 0 ? ' ok' : ''}">${c.revealed ? 'revealed' : i === 0 ? '<span class="pulse">leading</span>, sealed' : 'sealed'}</span></li>`).join('')
+      : '<li><span class="bits">—</span><span class="note">No claims yet this round.</span></li>';
+  }
+  pools(D);
+  params(D.params);
+  drawSetup(R);
+}
+
+function pools(D) {
+  const P = [
+    { id: 0, name: 'Fast pool', amt: D.fast, tau: 61, blurb: 'About 63% of what’s left is spent every 2 months. Your donation shows up in prizes within weeks.' },
+    { id: 1, name: 'Slow pool', amt: D.slow, tau: 730, blurb: 'About 63% of what’s left is spent every 2 years. Your donation keeps the canary running for years.' } ];
+  el('pools').innerHTML = P.map(p => {
+    const pts = Array.from({ length: 49 }, (_, i) => { const t = i / 48 * 730; return [i / 48 * 100, 8 + 74 * (1 - Math.exp(-t / p.tau))]; });
+    const d = 'M' + pts.map(q => q[0].toFixed(1) + ',' + q[1].toFixed(1)).join(' L');
+    return `<div class="panel pool"><h3>${p.name}</h3><div class="big">${esc(eth(p.amt, 1))}</div><p>${p.blurb}</p>
+      <svg viewBox="0 0 100 90" preserveAspectRatio="none" aria-label="Share of a donation remaining over two years"><path d="${d} L100,90 L0,90 Z" fill="color-mix(in srgb, var(--s1) 14%, transparent)"/><path d="${d}" fill="none" stroke="var(--s1)" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
+      <div class="note">Share of a donation still unspent, over 2 years</div>
+      <div class="row"><label for="amt${p.id}" class="note">Amount</label><input id="amt${p.id}" type="number" min="0" step="0.01" value="0.1" inputmode="decimal"><span>ETH</span><button type="button" data-pool="${p.id}">Donate</button></div>
+      <div class="msg" id="msg${p.id}"></div></div>`;
+  }).join('');
+  for (const b of document.querySelectorAll('[data-pool]')) b.addEventListener('click', () => donate(Number(b.dataset.pool)));
+}
+
+async function donate(pool) {
+  const m = el('msg' + pool), v = parseFloat(el('amt' + pool).value);
+  if (!(v > 0)) { m.textContent = 'Enter an amount above zero.'; return; }
+  if (!LIVE) { m.textContent = 'Preview: the contract isn’t deployed yet, so donations are switched off.'; return; }
+  if (!window.ethereum) { m.textContent = `No browser wallet found. Send ETH to ${CONFIG.address} (that goes to the slow pool).`; return; }
+  try {
+    const [from] = await window.ethereum.request({ method: 'eth_requestAccounts' });
+    const value = '0x' + (BigInt(Math.round(v * 1e6)) * 10n ** 12n).toString(16);
+    const tx = await window.ethereum.request({ method: 'eth_sendTransaction', params: [{ from, to: CONFIG.address, value, data: '0x' + SEL.donate + word(pool) }] });
+    m.textContent = 'Submitted: ' + tx;
+  } catch (e) { m.textContent = 'Not sent: ' + (e.message || e); }
+}
+
+function params(p) {
+  const rows = [
+    ['Minimum prize', eth(p.minPrize, 3), '0.001 – 1 ETH', 'A round opens only when the budget can pay this.'],
+    ['Maximum prize', eth(p.maxPrize, 2), '0.01 – 10 ETH', 'A round never pays more; the budget stops filling at this, so big pools spend slower.'],
+    ['Stake per claim', eth(p.stake, 3), '0.001 – 1 ETH', 'Lost if a claim isn’t revealed as a valid solution.'],
+    ['Smallest curve', p.minBits + ' bits', '32 – 256 bits', 'Smaller claims are refused.'],
+    ['Round length', p.roundDuration + ' days', '1 – 30 days', 'How long commitments are open.'],
+    ['Reveal window', p.revealWindow + ' days', '1 – 7 days', 'Time after the round to reveal.'],
+    ['Keeper tip growth', eth(p.tipRate, 3) + '/h', 'up to 0.01 ETH/h', 'How fast the tip for overdue work rises.'],
+    ['Keeper tip cap', eth(p.maxTip, 3), 'up to 0.05 ETH', 'The most one piece of work pays.'],
+    ['Fast and slow rates', '2 mo · 2 yr', 'fixed', 'Time for a pool to fall to 1/e. Not adjustable.'] ];
+  el('params').tBodies[0].innerHTML = rows.map(r => `<tr><td>${r[0]}</td><td class="n">${esc(r[1])}</td><td class="n">${r[2]}</td><td>${r[3]}</td></tr>`).join('');
+}
+
+// ------------------------------------------------------------ chart
+function drawSetup(R) {
+  const svg = el('chart'), tip = el('tip'), fig = el('fig');
+  const pts = R.map(r => ({ x: r.end, raw: r.bits, a: adj(r.bits, r.prize), r }));
+  let geo = null;
+  const draw = () => {
+    const W = svg.clientWidth, H = svg.clientHeight, narrow = W < 520;
+    if (!pts.length || !W) { svg.innerHTML = ''; return; }
+    const m = { l: 40, r: narrow ? 12 : 150, t: 12, b: 28 };
+    const ys = pts.flatMap(p => [p.raw, p.a]);
+    const y0 = Math.floor(Math.min(...ys) / 2) * 2 - 2, y1 = Math.ceil(Math.max(...ys) / 2) * 2 + 2;
+    const x0 = pts[0].x, x1 = pts[pts.length - 1].x;
+    const X = t => m.l + (t - x0) / (x1 - x0 || 1) * (W - m.l - m.r), Y = v => m.t + (y1 - v) / (y1 - y0) * (H - m.t - m.b);
+    geo = { X, Y, m, W, H };
+    const step = (y1 - y0) > 16 ? 4 : 2;
+    let g = '';
+    for (let v = y0; v <= y1; v += step) g += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${m.l - 8}" y="${Y(v) + 4}" text-anchor="end">${v}</text>`;
+    const months = []; const d = new Date(x0 * 1000); d.setDate(1); d.setHours(0, 0, 0, 0);
+    while (d.getTime() / 1000 <= x1) { d.setMonth(d.getMonth() + 1); if (d.getTime() / 1000 <= x1) months.push(new Date(d)); }
+    months.forEach((mo, i) => { if (narrow && i % 2) return; const x = X(mo.getTime() / 1000); g += `<line x1="${x}" x2="${x}" y1="${H - m.b}" y2="${H - m.b + 5}" stroke="var(--mute)"/><text x="${x}" y="${H - 6}" text-anchor="middle">${mo.toLocaleDateString(undefined, { month: 'short' })}</text>`; });
+    g += `<line x1="${m.l}" x2="${W - m.r}" y1="${H - m.b}" y2="${H - m.b}" stroke="var(--mute)"/>`;
+    const path = k => 'M' + pts.map(p => X(p.x).toFixed(1) + ',' + Y(p[k]).toFixed(1)).join(' L');
+    g += `<path d="${path('raw')}" fill="none" stroke="var(--s2)" stroke-width="2" stroke-linejoin="round"/>`;
+    g += `<path d="${path('a')}" fill="none" stroke="var(--s1)" stroke-width="2.5" stroke-linejoin="round"/>`;
+    g += pts.map(p => `<circle cx="${X(p.x)}" cy="${Y(p.raw)}" r="4" fill="var(--s2)" stroke="var(--bg)" stroke-width="2"/>`).join('');
+    const L = pts[pts.length - 1];
+    if (!narrow) {
+      let ya = Y(L.a), yr = Y(L.raw); if (Math.abs(ya - yr) < 18) { if (ya < yr) { ya -= 9; yr += 9; } else { ya += 9; yr -= 9; } }
+      g += `<text x="${W - m.r + 10}" y="${ya + 4}" style="fill:var(--ink)">${L.a.toFixed(1)} at 1 ETH</text><text x="${W - m.r + 10}" y="${yr + 4}" style="fill:var(--ink)">${L.raw} bits won</text>`;
+    }
+    g += `<line id="cross" y1="${m.t}" y2="${H - m.b}" stroke="var(--mute)" stroke-dasharray="3 3" visibility="hidden"/><rect id="hit" x="${m.l}" y="0" width="${W - m.l - m.r}" height="${H}" fill="transparent" tabindex="0" aria-label="Chart readout; use arrow keys"/>`;
+    svg.innerHTML = g;
+    const hit = svg.querySelector('#hit'), cross = svg.querySelector('#cross');
+    let idx = pts.length - 1;
+    const show = i => {
+      idx = Math.max(0, Math.min(pts.length - 1, i)); const p = pts[idx], x = X(p.x);
+      cross.setAttribute('x1', x); cross.setAttribute('x2', x); cross.setAttribute('visibility', 'visible');
+      tip.innerHTML = `<div class="note">Round ${p.r.id} · ${esc(fmtDate(p.x))}</div><div><span class="k" style="background:var(--s2)"></span><b>${p.raw} bits</b> won for ${esc(eth(p.r.prize, 3))}</div><div><span class="k" style="background:var(--s1)"></span><b>${p.a.toFixed(1)} bits</b> at 1 ETH</div>`;
+      tip.style.display = 'block';
+      const tw = tip.offsetWidth; tip.style.left = Math.min(W - tw, Math.max(0, x + (x > W / 2 ? -tw - 12 : 12))) + 'px'; tip.style.top = m.t + 'px';
+    };
+    const near = e => { const r = svg.getBoundingClientRect(), px = e.clientX - r.left; let b = 0; pts.forEach((p, i) => { if (Math.abs(X(p.x) - px) < Math.abs(X(pts[b].x) - px)) b = i; }); return b; };
+    const hide = () => { tip.style.display = 'none'; cross.setAttribute('visibility', 'hidden'); };
+    hit.addEventListener('pointermove', e => show(near(e)));
+    hit.addEventListener('pointerleave', hide);
+    hit.addEventListener('focus', () => show(idx));
+    hit.addEventListener('blur', hide);
+    hit.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') { show(idx - 1); e.preventDefault(); } if (e.key === 'ArrowRight') { show(idx + 1); e.preventDefault(); } });
+  };
+  const ro = new ResizeObserver(draw); ro.observe(fig);
+  draw();
+}
+
+el('copy').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(el('cmds').textContent); el('copymsg').textContent = 'Copied.'; }
+  catch { el('copymsg').textContent = 'Couldn’t copy here; select the text instead.'; }
+});
+
+if (LIVE) {
+  el('mode').textContent = 'Live data from the contract.';
+  el('addr').textContent = CONFIG.address;
+  load().then(render).catch(e => { el('mode').textContent = 'Couldn’t read the contract: ' + e.message; });
+} else {
+  render(simulate());
+}
+}
+</script>
+</body>
+</html>
